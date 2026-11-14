@@ -1,0 +1,43 @@
+name: Sync Upstream
+
+on:
+  schedule:
+    # Runs every 6 hours
+    - cron: '0 */6 * * *'
+  workflow_dispatch: # Allows manual trigger from Actions tab
+
+permissions:
+  contents: write
+
+jobs:
+  sync-upstream:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Configure Git Author
+        run: |
+          git config user.name "krusailor44-afk"
+          git config user.email "krusailor44@gmail.com"
+
+      - name: Add upstream and fetch
+        run: |
+          git remote add upstream https://github.com/Nodeblue-AI/studio5000-mcp-server.git
+          git fetch upstream main
+
+      - name: Check and merge upstream changes
+        run: |
+          git checkout main
+          BEHIND_COUNT=$(git rev-list --count HEAD..upstream/main)
+          echo "Commits behind upstream: $BEHIND_COUNT"
+          if [ "$BEHIND_COUNT" -gt 0 ]; then
+            echo "Merging upstream/main..."
+            git merge upstream/main --no-edit -m "chore(sync): automated merge from upstream [skip ci]"
+            git push origin main
+            echo "Successfully synced with upstream!"
+          else
+            echo "Already up-to-date with upstream."
+          fi
