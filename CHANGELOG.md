@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.4.2] - 2026-12-25
+
+### Fixed
+- **Stale results after a re-export**: exporting over the same filename returned the old project until the server restarted. The file is now parsed again when it changes.
+- **Source-protected routines and AOIs were left out**: they are now listed and marked `sourceProtected`. Their logic is encrypted in the export and still can't be read. `load_project` reports how many routines are affected.
+- **`search_logic` skipped Structured Text inside AOIs**: those lines are now searched.
+- **`search_logic` results came back in a different order on each run**: the order is now fixed.
+
+### Changed
+- README rewritten, with setup for Claude Code, Codex, Grok Build, Cursor, Claude Desktop, and VS Code.
+
+## [0.4.1] - 2026-12-25
+
+### Fixed
+- **Rung comments** — ladder rung comments are now read from the `<Comment>` child element (CDATA) that Studio 5000 exports write, including `<LocalizedComment>` text in multi-language projects. Previously only a `Comment="..."` attribute was read, so comments from real exports were dropped. Thanks to [@DanShinde](https://github.com/DanShinde) ([#4](https://github.com/Nodeblue-AI/studio5000-mcp-server/pull/4)).
+
 ## [0.4.0] - 2026-04-12
 
 ### Added
