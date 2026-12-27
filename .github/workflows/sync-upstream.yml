@@ -34,6 +34,11 @@ jobs:
           BEHIND_COUNT=$(git rev-list --count HEAD..upstream/main)
           echo "Commits behind upstream: $BEHIND_COUNT"
           if [ "$BEHIND_COUNT" -gt 0 ]; then
+            WORKFLOW_CHANGES=$(git diff --name-only HEAD..upstream/main -- .github/workflows/)
+            if [ -n "$WORKFLOW_CHANGES" ]; then
+              echo "::warning::Upstream modified workflow files ($WORKFLOW_CHANGES). Default GITHUB_TOKEN lacks 'workflows' permission to push these changes. Please sync locally once."
+              exit 0
+            fi
             echo "Merging upstream/main..."
             git merge upstream/main --no-edit -m "chore(sync): automated merge from upstream [skip ci]"
             git push origin main
